@@ -1,0 +1,82 @@
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ucmagic"
+dynamic = ["version"]
+description = "Python library and CLI for the Unknown Cyber MAGIC REST API"
+readme = "README.md"
+requires-python = ">=3.13"
+license = "MIT"
+authors = [{ name = "Marc Rivero" }]
+keywords = ["malware", "unknowncyber", "magic", "threat-intelligence", "cli"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
+  "Topic :: Security",
+  "Typing :: Typed",
+]
+dependencies = [
+  "httpx==0.29.0",
+  "toon-format==1.2.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "bandit==1.9.4",
+  "black==26.12.0",
+  "mypy==2.5.0",
+  "pip-audit==2.10.1",
+  "pytest==9.2.0",
+  "pytest-cov==7.1.0",
+  "ruff==0.17.8",
+]
+
+[project.scripts]
+ucmagic = "ucmagic.cli.main:main"
+
+[project.urls]
+Homepage = "https://github.com/seifreed/ucmagic"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ucmagic"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/ucmagic", "tests", "README.md", "LICENSE", "pyproject.toml"]
+
+[tool.ruff]
+line-length = 88
+target-version = "py313"
+src = ["src", "tests"]
+extend-exclude = ["venv", ".codegraph", ".cursor"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "S", "PT", "C4", "RET"]
+
+[tool.ruff.lint.per-file-ignores]
+# assert is how pytest expresses expectations; tests use fake credentials only.
+"tests/**" = ["S101", "S105", "S106"]
+
+[tool.black]
+line-length = 88
+target-version = ["py313"]
+extend-exclude = "/(venv|\\.codegraph|\\.cursor)/"
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+files = ["src", "tests"]
+exclude = ["^venv/"]
+
+[tool.bandit]
+exclude_dirs = ["venv", "tests", ".codegraph", ".cursor"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--cov=ucmagic --cov-branch --cov-report=term-missing --cov-fail-under=100"
+
+[tool.hatch.version]
+path = "src/ucmagic/_version.py"
