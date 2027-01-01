@@ -68,7 +68,7 @@ extend-exclude = "/(venv|\\.codegraph|\\.cursor)/"
 [tool.mypy]
 python_version = "3.13"
 strict = true
-files = ["src", "tests"]
+files = ["src", "tests", "scripts", "skills/ucmagic-web-discovery/scripts"]
 exclude = ["^venv/"]
 
 [tool.bandit]
@@ -76,7 +76,7 @@ exclude_dirs = ["venv", "tests", ".codegraph", ".cursor"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "--cov=ucmagic --cov-branch --cov-report=term-missing --cov-fail-under=100"
+addopts = "--cov=ucmagic --cov=scripts --cov=skills/ucmagic-web-discovery/scripts --cov-branch --cov-report=term-missing --cov-fail-under=100"
 
 [tool.hatch.version]
 path = "src/ucmagic/_version.py"

@@ -84,8 +84,8 @@ or spends quota unless the user asked for it. Never read tokens, cookies or
 ### 2b. Without a browser (Codex, CI, headless): search the web bundle
 
 ```bash
-skills/ucmagic-web-discovery/scripts/find-endpoint.sh '/v2/files/${e}/matches' /tmp/ucmagic-web
-skills/ucmagic-web-discovery/scripts/find-endpoint.sh 'search/count' /tmp/ucmagic-web
+python3 -I skills/ucmagic-web-discovery/scripts/find_endpoint.py '/v2/files/${e}/matches' /tmp/ucmagic-web
+python3 -I skills/ucmagic-web-discovery/scripts/find_endpoint.py 'search/count' /tmp/ucmagic-web
 ```
 
 It downloads `config.js`, the main `index-*.js` and every lazy chunk into the given

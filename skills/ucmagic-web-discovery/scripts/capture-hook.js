@@ -7,8 +7,8 @@
 //   window.__ucmagicLog.map(e => { const u = new URL(e.url);
 //     return `${e.method} ${e.status} ${u.pathname} params=[${[...u.searchParams.keys()]}] body=${e.body}`; })
 (() => {
-  if (window.__ucmagicLog) return 'already installed';
-  window.__ucmagicLog = [];
+  if (globalThis.__ucmagicLog) return 'already installed';
+  globalThis.__ucmagicLog = [];
   const keep = (url) => /unknowncyber\.com/.test(url);
   const open = XMLHttpRequest.prototype.open;
   const send = XMLHttpRequest.prototype.send;
@@ -26,17 +26,17 @@
       this.addEventListener('loadend', () => {
         entry.status = this.status;
         entry.response = String(this.responseText || '').slice(0, 300);
-        window.__ucmagicLog.push(entry);
+        globalThis.__ucmagicLog.push(entry);
       });
     }
     return send.apply(this, arguments);
   };
-  const originalFetch = window.fetch;
-  window.fetch = async function (input, init) {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async function (input, init) {
     const url = typeof input === 'string' ? input : input.url;
     const response = await originalFetch.apply(this, arguments);
     if (keep(url)) {
-      window.__ucmagicLog.push({
+      globalThis.__ucmagicLog.push({
         method: (init && init.method) || 'GET',
         url,
         body: init && typeof init.body === 'string' ? init.body.slice(0, 2000) : null,

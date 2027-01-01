@@ -31,12 +31,29 @@ jobs:
       - name: Mypy
         run: mypy
       - name: Bandit
-        run: bandit -c pyproject.toml -r src
+        run: bandit -c pyproject.toml -r src scripts skills
       - name: pip-audit
         run: pip-audit --skip-editable
       - name: eol-cli (Python runtime support)
-        run: |
-          for cycle in 3.13 3.14 3.15; do scripts/check-eol.sh "$cycle"; done
+        run: python scripts/check_eol.py 3.13 3.14 3.15
+
+  js:
+    name: JavaScript tests (100% coverage)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+      - name: capture-hook.js
+        run: >
+          node --test --experimental-test-coverage
+          --test-coverage-lines=100 --test-coverage-branches=100
+          --test-coverage-functions=100
+          --test-coverage-include='skills/ucmagic-web-discovery/scripts/**'
+          skills/ucmagic-web-discovery/tests/
 
   test:
     name: Tests (${{ matrix.os }}, Python ${{ matrix.python }})
