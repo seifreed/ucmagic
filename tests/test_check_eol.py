@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import runpy
 import stat
 import sys
@@ -25,9 +26,7 @@ def release_json(name: str, *, is_eol: bool, eol_from: Any = "2030-10-31") -> st
 
 def fake_eol_cli(tmp_path: Path, responses: dict[str, tuple[int, str, str]]) -> str:
     """Write a fake eol-cli that answers each release cycle with a canned response."""
-    script = tmp_path / "eol-cli"
-    script.write_text(
-        f"#!{sys.executable}\n"
+    body = (
         "import sys\n"
         f"responses = {responses!r}\n"
         "code, out, err = responses[sys.argv[4]]\n"
@@ -35,6 +34,15 @@ def fake_eol_cli(tmp_path: Path, responses: dict[str, tuple[int, str, str]]) -> 
         "sys.stderr.write(err)\n"
         "sys.exit(code)\n"
     )
+    if os.name == "nt":
+        # Windows cannot run a script through a shebang: add a .cmd launcher,
+        # which shutil.which finds through PATHEXT.
+        (tmp_path / "eol-cli.py").write_text(body)
+        launcher = tmp_path / "eol-cli.cmd"
+        launcher.write_text(f'@"{sys.executable}" "%~dp0eol-cli.py" %*\r\n')
+        return str(launcher)
+    script = tmp_path / "eol-cli"
+    script.write_text(f"#!{sys.executable}\n{body}")
     script.chmod(script.stat().st_mode | stat.S_IXUSR)
     return str(script)
 

@@ -28,3 +28,13 @@ def test_importing_does_not_print(capsys: pytest.CaptureFixture[str]) -> None:
     namespace = runpy.run_path(str(SCRIPT), run_name="list_api")
     assert callable(namespace["main"])
     assert capsys.readouterr().out == ""
+
+
+def test_source_signature_rejects_non_plain_functions() -> None:
+    namespace = runpy.run_path(str(SCRIPT), run_name="list_api")
+
+    async def coroutine() -> None:
+        """Not a plain ``def``."""
+
+    with pytest.raises(TypeError, match="is not a plain function"):
+        namespace["_source_signature"](coroutine)

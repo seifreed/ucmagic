@@ -6,20 +6,25 @@ Regenerate references/api-reference.md after adding or changing endpoints:
 """
 
 import argparse
+import ast
 import inspect
-from collections.abc import Iterator
+import textwrap
+from collections.abc import Callable, Iterator
 
 from ucmagic import Settings, UCMagic
 from ucmagic.cli.main import build_parser
 from ucmagic.resources.base import Resource
 
-_SHORTER = (
-    ("(self)", "()"),
-    ("collections.abc.", ""),
-    ("ucmagic.params.", ""),
-    ("ucmagic.resources.", ""),
-    ("typing.", ""),
-)
+
+def _source_signature(function: Callable[..., object]) -> str:
+    """The signature exactly as written in the source (stable across Pythons)."""
+    tree = ast.parse(textwrap.dedent(inspect.getsource(function)))
+    node = tree.body[0]
+    if not isinstance(node, ast.FunctionDef):
+        raise TypeError(f"{function.__qualname__} is not a plain function")
+    arguments = ast.unparse(node.args).removeprefix("self").removeprefix(", ")
+    returns = f" -> {ast.unparse(node.returns)}" if node.returns else ""
+    return f"({arguments}){returns}"
 
 
 def resources(client: UCMagic) -> Iterator[tuple[str, Resource]]:
@@ -38,9 +43,7 @@ def methods(resource: Resource) -> Iterator[tuple[str, str, str]]:
     for name, function in inspect.getmembers(type(resource), inspect.isfunction):
         if name.startswith("_"):
             continue
-        signature = str(inspect.signature(function)).replace("(self, ", "(")
-        for noise, short in _SHORTER:
-            signature = signature.replace(noise, short)
+        signature = _source_signature(function)
         summary = (inspect.getdoc(function) or "").split("\n\n")[0]
         yield name, signature, " ".join(summary.split())
 
